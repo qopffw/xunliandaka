@@ -110,6 +110,7 @@
   .ra-kpi{display:flex;flex-direction:column;justify-content:center;gap:2px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:9px 14px;min-width:0}
   .ra-kpi b{display:block;font-size:21px;line-height:1.15;color:#1e40af;font-variant-numeric:tabular-nums}
   .ra-expbtn{flex:0 0 auto;align-self:center;white-space:nowrap}
+  .ra-exps{flex:0 0 auto;align-self:center;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
   .ra-sl{font-size:11.5px;color:#6b7280;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ra-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
   .ra-chip{font-size:12.5px;background:#eef6ff;color:#1e40af;border:1px solid #dbeafe;border-radius:99px;padding:4px 12px;cursor:pointer;white-space:nowrap}
@@ -123,7 +124,7 @@
     .ra-topbar{flex-direction:column}
     .ra-sumbar{grid-template-columns:repeat(2,minmax(0,1fr))}
     .ra-kpi:last-child{grid-column:1/-1}
-    .ra-expbtn{align-self:flex-end}
+    .ra-exps{width:100%;justify-content:flex-end}
   }
   .ra-asec{margin-bottom:6px}
   .ra-ahead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(90deg,#0f766e,#0d9488);color:#fff;border-radius:9px;padding:9px 14px;margin:14px 0 10px}
@@ -134,7 +135,19 @@
   .ra-exhead{padding:2px 0 12px;border-bottom:2px solid #0f766e;margin-bottom:14px}
   .ra-extitle{font-size:20px;font-weight:800;color:#0f172a}
   .ra-exsub{font-size:12px;color:#64748b;margin-top:4px}
-  .ra-exporting .ra-tools,.ra-exporting .ra-expbtn{display:none}
+  .ra-exporting .ra-tools,.ra-exporting .ra-exps,.ra-exporting .ra-gempty{display:none}   /* 导出不留空分组，长图短一截 */
+  /* 分区域导出：宽度收到 720 + 单列 + 字号放大。明细表是 nowrap 单行，收窄不会加高，但手机端字号明显变大 */
+  .ra-exbig .mcards{grid-template-columns:1fr!important}
+  .ra-exbig .ra-ahead{padding:11px 14px}
+  .ra-exbig .ra-aname{font-size:19px}
+  .ra-exbig .ra-akpi{font-size:13.5px}
+  .ra-exbig .ra-akpi b{font-size:15.5px}
+  .ra-exbig .ra-ghead h3{font-size:16px}
+  .ra-exbig .ra-gdesc{font-size:12.5px}
+  .ra-exbig .mname{font-size:16px}
+  .ra-exbig .ra-tbl{font-size:14px}
+  .ra-exbig .ra-tbl th{font-size:13px}
+  .ra-exbig .ra-tbl th,.ra-exbig .ra-tbl td{padding:10px 7px}
   /* 待办跟进人员卡：两行平铺（身份行 + 明细行），免展开 */
   .mp-grp-card .ml1{padding:10px 12px 2px;gap:6px}
   .mp-grp-card .ml1 .st{white-space:nowrap}   /* 日期/状态标签不折行，保证与姓名同行 */
@@ -439,7 +452,7 @@
 <header data-page-node-id="e3QV3P6Hav2cCcyATi47Jp">
   <div>
     <h1 data-page-node-id="n7cotAcWBBAvnftQUHGKyF">【前厅】新员工训练看板</h1>
-    <div class="sub" id="sub_date">在线版（手机随时打开）· 数据更新：2026-11-29 18:53:39 · 构建 v202611291911</div>
+    <div class="sub" id="sub_date">在线版（手机随时打开）· 数据更新：2026-11-29 18:53:39 · 构建 v202611291944</div>
     <div class="hdr-note" id="hdr_note">学习数据以总部最近一次更新（见右上角最后更新时间）；离职人员按花名册，离职后剔除。</div>
   </div>
   <div class="hdr-right">
@@ -4240,8 +4253,8 @@ function regionGroupCard(g) {
   </div>`;
   const cls = 'card ra-gsec' + (folded ? ' ra-folded' : '');
   if (!g.stores.length) {
-    // 空分组不参与折叠：没有可收的内容，保留一行说明即可
-    return `<div class="card ra-gsec">${head.replace(' onclick="raFoldToggle(\'' + g.key + '\')"', '').replace('<span class="ra-garr">▾</span>', '')}<p class="note ra-gbody">${g.empty}</p></div>`;
+    // 空分组不参与折叠：没有可收的内容，保留一行说明即可；ra-gempty 供导出时整体跳过
+    return `<div class="card ra-gsec ra-gempty">${head.replace(' onclick="raFoldToggle(\'' + g.key + '\')"', '').replace('<span class="ra-garr">▾</span>', '')}<p class="note ra-gbody">${g.empty}</p></div>`;
   }
   return `<div class="${cls}" data-ra-sec="${g.key}">${head}
     <div class="ra-gbody"><div class="mcards">${g.stores.map(s => regionStoreCard(s, g)).join('')}</div></div></div>`;
@@ -4374,7 +4387,10 @@ function drawRegionTracking() {
             <div class="ra-kpi"><span class="ra-sl">未闭环</span><b style="color:#dc2626">${all.length - closed}</b></div>
             <div class="ra-kpi"><span class="ra-sl">闭环率</span><b style="color:${rate >= 0.8 ? '#16a34a' : rate >= 0.5 ? '#d97706' : '#dc2626'}">${pct1(rate)}</b></div>
           </div>
-          <button class="btn sm ra-expbtn" onclick="exportRAImage()" id="btn_export_ra">📷 导出图片</button>
+          <div class="ra-exps">
+            <button class="btn sm" onclick="exportRAImage()" id="btn_export_ra" title="全部区域合成一张长图，适合电脑查看与存档">📷 整张长图</button>
+            <button class="btn sm" onclick="exportRAByArea()" id="btn_export_ra_area" title="每个区域导出一张（单列大字），适合手机上逐张看；按当前展开 / 收起状态导出">🗂 按区域分开（手机看）</button>
+          </div>
         </div>
         <div class="ra-chips">${chips}</div>
         <div class="ra-tools">
@@ -4401,6 +4417,7 @@ function drawRegionTracking() {
       <span class="note">${esc(F.area)} 区域 · 本期新人 <b>${total}</b> 人${RA_VIEW === 'store' ? '（默认只看门店汇总，点击门店展开人员）' : ''}</span>
       <button class="btn sm" style="margin-left:auto" onclick="exportRAImage()" id="btn_export_ra">📷 导出图片</button>
     </div></div>`;
+  /* 单区域模式只有一个区域，再给一个「按区域」按钮没有意义，故仅保留整张导出 */
 
   if (RA_VIEW === 'store') {
     el.innerHTML = seg + `<div id="ra-export">${regionStoreGroups(list).map(regionGroupCard).join('')}</div>`;
@@ -4453,6 +4470,55 @@ async function exportRAImage() {
   } finally {
     head.remove();
     wrap.classList.remove('ra-exporting');
+    wrap.style.width = oldWidth;
+    wrap.style.margin = oldMargin;
+    scrolls.forEach(([n, o, mh]) => { n.style.overflow = o; n.style.maxHeight = mh; });
+    if (btn) { btn.textContent = oldText; btn.disabled = false; }
+  }
+}
+
+/* 分区域导出：一个区域一张图。长图在手机上会被缩到看不清，拆开后每张高宽比接近手机屏，
+   配合单列卡片，放大后一屏能看全一个区域。空分组与工具条不进图。 */
+async function exportRAByArea() {
+  const wrap = document.getElementById('ra-export');
+  if (!wrap) { fbToast('未找到可导出的内容'); return; }
+  if (typeof html2canvas === 'undefined') { fbToast('图片导出库未加载，请检查网络后重试'); return; }
+  const secs = [...wrap.querySelectorAll('.ra-asec')];
+  if (!secs.length) { fbToast('当前页没有区域分段，请先切到「全部区域」再导出'); return; }
+
+  const btn = document.getElementById('btn_export_ra_area');
+  const oldText = btn ? btn.textContent : '';
+  if (btn) btn.disabled = true;
+  const oldWidth = wrap.style.width, oldMargin = wrap.style.margin;
+  const scrolls = [...wrap.querySelectorAll('.mdetail')].map(n => [n, n.style.overflow, n.style.maxHeight]);
+
+  wrap.classList.add('ra-exporting', 'ra-exbig');
+  wrap.style.width = '720px';
+  wrap.style.margin = '0';
+  scrolls.forEach(([n]) => { n.style.overflow = 'visible'; n.style.maxHeight = 'none'; });
+
+  const stamp = new Date().toLocaleString('zh-CN').replace(/[\\/:*?"<>|]/g, '-').replace(/ /g, '_');
+  let done = 0;
+  try {
+    for (let i = 0; i < secs.length; i++) {
+      const nm = (secs[i].querySelector('.ra-aname') || {}).textContent || ('区域' + (i + 1));
+      if (btn) btn.textContent = `生成中 ${i + 1}/${secs.length}…`;
+      const canvas = await html2canvas(secs[i], {
+        scale: 2, width: 720, windowWidth: 720,
+        backgroundColor: '#ffffff', useCORS: true, logging: false
+      });
+      const a = document.createElement('a');
+      a.download = `区域追踪_${String(i + 1).padStart(2, '0')}_${nm.trim()}区_${stamp}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      done++;
+      await new Promise(r => setTimeout(r, 500));   // 连续下载间隔，避免被浏览器当弹窗拦掉
+    }
+    fbToast(`已生成 ${done} 张区域图，手机上逐张看更清楚`);
+  } catch (e) {
+    fbToast(`已生成 ${done} 张，第 ${done + 1} 张失败：${e.message || e}`);
+  } finally {
+    wrap.classList.remove('ra-exporting', 'ra-exbig');
     wrap.style.width = oldWidth;
     wrap.style.margin = oldMargin;
     scrolls.forEach(([n, o, mh]) => { n.style.overflow = o; n.style.maxHeight = mh; });
