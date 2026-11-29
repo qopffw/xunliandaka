@@ -104,15 +104,27 @@
   .ra-gsec.ra-folded .ra-garr{transform:rotate(-90deg)}
   .ra-gsec.ra-folded .ra-gbody{display:none}
   .ra-gbody{margin-top:10px}
-  /* 全部区域：汇总条 + 区域分段 */
-  .ra-sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-  .ra-sum>div{flex:1 1 100px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:9px;padding:8px 12px}
-  .ra-sum b{display:block;font-size:19px;color:#1e40af;line-height:1.3}
-  .ra-sl{font-size:11.5px;color:#6b7280}
-  .ra-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-  .ra-chip{font-size:12.5px;background:#eef6ff;color:#1e40af;border:1px solid #dbeafe;border-radius:99px;padding:4px 12px;cursor:pointer}
+  /* 全部区域：汇总条 + 区域分段（注意：勿复用 .ra-sum，排行榜里同名类带 float:right） */
+  .ra-topbar{display:flex;align-items:stretch;gap:12px;margin-bottom:12px}
+  .ra-sumbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;flex:1 1 auto;min-width:0}
+  .ra-kpi{display:flex;flex-direction:column;justify-content:center;gap:2px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:9px 14px;min-width:0}
+  .ra-kpi b{display:block;font-size:21px;line-height:1.15;color:#1e40af;font-variant-numeric:tabular-nums}
+  .ra-expbtn{flex:0 0 auto;align-self:center;white-space:nowrap}
+  .ra-sl{font-size:11.5px;color:#6b7280;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ra-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .ra-chip{font-size:12.5px;background:#eef6ff;color:#1e40af;border:1px solid #dbeafe;border-radius:99px;padding:4px 12px;cursor:pointer;white-space:nowrap}
   .ra-chip:hover{background:#dbeafe}
-  .ra-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;border-top:1px dashed #e2e8f0;padding-top:10px}
+  .ra-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px dashed #e2e8f0;padding-top:9px}
+  @media (max-width:900px){
+    .ra-sumbar{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .ra-kpi b{font-size:19px}
+  }
+  @media (max-width:560px){
+    .ra-topbar{flex-direction:column}
+    .ra-sumbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ra-kpi:last-child{grid-column:1/-1}
+    .ra-expbtn{align-self:flex-end}
+  }
   .ra-asec{margin-bottom:6px}
   .ra-ahead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(90deg,#0f766e,#0d9488);color:#fff;border-radius:9px;padding:9px 14px;margin:14px 0 10px}
   .ra-aname{font-size:16px;font-weight:800;letter-spacing:1px}
@@ -122,7 +134,7 @@
   .ra-exhead{padding:2px 0 12px;border-bottom:2px solid #0f766e;margin-bottom:14px}
   .ra-extitle{font-size:20px;font-weight:800;color:#0f172a}
   .ra-exsub{font-size:12px;color:#64748b;margin-top:4px}
-  .ra-exporting .ra-tools{display:none}
+  .ra-exporting .ra-tools,.ra-exporting .ra-expbtn{display:none}
   /* 待办跟进人员卡：两行平铺（身份行 + 明细行），免展开 */
   .mp-grp-card .ml1{padding:10px 12px 2px;gap:6px}
   .mp-grp-card .ml1 .st{white-space:nowrap}   /* 日期/状态标签不折行，保证与姓名同行 */
@@ -427,7 +439,7 @@
 <header data-page-node-id="e3QV3P6Hav2cCcyATi47Jp">
   <div>
     <h1 data-page-node-id="n7cotAcWBBAvnftQUHGKyF">【前厅】新员工训练看板</h1>
-    <div class="sub" id="sub_date">在线版（手机随时打开）· 数据更新：2026-11-29 18:53:39 · 构建 v202611291853</div>
+    <div class="sub" id="sub_date">在线版（手机随时打开）· 数据更新：2026-11-29 18:53:39 · 构建 v202611291911</div>
     <div class="hdr-note" id="hdr_note">学习数据以总部最近一次更新（见右上角最后更新时间）；离职人员按花名册，离职后剔除。</div>
   </div>
   <div class="hdr-right">
@@ -4354,17 +4366,19 @@ function drawRegionTracking() {
     }).join('');
     el.innerHTML = `<div id="ra-export">
       <div class="card">
-        <div class="ra-sum">
-          <div><span class="ra-sl">覆盖区域</span><b>${areas.length}</b></div>
-          <div><span class="ra-sl">本期新人</span><b>${all.length}</b></div>
-          <div><span class="ra-sl">闭环</span><b style="color:#16a34a">${closed}</b></div>
-          <div><span class="ra-sl">未闭环</span><b style="color:#dc2626">${all.length - closed}</b></div>
-          <div><span class="ra-sl">闭环率</span><b style="color:${rate >= 0.8 ? '#16a34a' : rate >= 0.5 ? '#d97706' : '#dc2626'}">${pct1(rate)}</b></div>
+        <div class="ra-topbar">
+          <div class="ra-sumbar">
+            <div class="ra-kpi"><span class="ra-sl">覆盖区域</span><b>${areas.length}</b></div>
+            <div class="ra-kpi"><span class="ra-sl">本期新人</span><b>${all.length}</b></div>
+            <div class="ra-kpi"><span class="ra-sl">闭环</span><b style="color:#16a34a">${closed}</b></div>
+            <div class="ra-kpi"><span class="ra-sl">未闭环</span><b style="color:#dc2626">${all.length - closed}</b></div>
+            <div class="ra-kpi"><span class="ra-sl">闭环率</span><b style="color:${rate >= 0.8 ? '#16a34a' : rate >= 0.5 ? '#d97706' : '#dc2626'}">${pct1(rate)}</b></div>
+          </div>
+          <button class="btn sm ra-expbtn" onclick="exportRAImage()" id="btn_export_ra">📷 导出图片</button>
         </div>
         <div class="ra-chips">${chips}</div>
         <div class="ra-tools">
           <span class="note">全部区域模式下按区域分段展示，段内为四类分组；点区域可只看该区域。</span>
-          <button class="btn sm" onclick="exportRAImage()" id="btn_export_ra">📷 导出图片</button>
         </div>
       </div>
       ${areas.map(a => regionAreaSection(a, all.filter(e => e.area === a))).join('')}
