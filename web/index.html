@@ -398,11 +398,11 @@
 <header data-page-node-id="e3QV3P6Hav2cCcyATi47Jp">
   <div>
     <h1 data-page-node-id="n7cotAcWBBAvnftQUHGKyF">【前厅】新员工训练看板</h1>
-    <div class="sub" id="sub_date">在线版（手机随时打开）· 数据更新：2026-11-29 17:10:00 · 构建 v202611291710</div>
+    <div class="sub" id="sub_date">在线版（手机随时打开）· 数据更新：2026-11-29 17:35:37 · 构建 v202611291735</div>
     <div class="hdr-note" id="hdr_note">学习数据以总部最近一次更新（见右上角最后更新时间）；离职人员按花名册，离职后剔除。</div>
   </div>
   <div class="hdr-right">
-    <div class="hdr-updated" id="hdr_updated"><span class="lbl">最后更新时间</span><b id="hdr_updated_at">2026-11-29 17:10:00</b></div>
+    <div class="hdr-updated" id="hdr_updated"><span class="lbl">最后更新时间</span><b id="hdr_updated_at">2026-11-29 17:35:37</b></div>
     <button class="header-refresh" id="header_sync_btn" title="刷新数据（重抓钉钉 + 重建看板）">🔄 刷新</button>
   </div>
 </header>
@@ -529,8 +529,8 @@
       <div id="blk_f5_5" class="blk-form"><span class="note">待填充 · 表单</span></div>
     </div>
     <div class="card">
-      <h3>未匹配考核记录（钉钉考核卡 ↔ 花名册对不上）</h3>
-      <p class="note" style="margin:-8px 0 12px">这些考核卡已抓回，但「被考核人」的账号 / 姓名在花名册里找不到，无法归属到具体员工，看板暂不展示。请核对花名册是否漏录，或门店提交时是否选错账号。</p>
+      <h3>待核实考核记录（钉钉考核卡 ↔ 人员身份对不上）</h3>
+      <p class="note" style="margin:-8px 0 12px">这些考核卡已抓回，但「被考核人」在钉钉里只剩下隐私手机号或一个查不到的姓名，无法归属到具体员工。<b>已离职人员的记录不在此列表</b>——离职后钉钉会把人降级成「姓名 + userRef」，系统已按全量人员表自动找回并单独留档。</p>
       <div id="blk_f5_unmatched"><span class="note">待填充 · 列表</span></div>
     </div>
     <div class="card" id="blk_store_cfg_card">
@@ -3461,11 +3461,19 @@ function renderUnmatchedExams() {
       <div class="empty-state-desc">钉钉考核卡的「被考核人」都能在花名册里找到对应员工，无需处理。</div></div>`;
     return;
   }
-  const reasonMap = { unmatched: '花名册无此人', no_subject: '无法识别被考核人' };
+  const reasonMap = {
+    unmatched: '姓名在花名册与历史人员表中都查不到',
+    no_subject: '钉钉只返回隐私号，无法识别账号',
+  };
+  const advice = (r) => {
+    if (r.reason === 'no_subject') return '请门店核对这条考核是谁，并让其在钉钉通讯录中可被选到（已按 userRef 留档，补上账号后会自动归属）';
+    return '请门店确认该姓名是否本店人员，或是否填错名字';
+  };
   list.sort((a, b) => (b.submit_time || '').localeCompare(a.submit_time || ''));
-  let html = `<div class="sub-t" style="margin-bottom:8px">共 <b style="color:#dc2626">${list.length}</b> 条未匹配 · 最近提交在上方</div>
+  let html = `<div class="sub-t" style="margin-bottom:8px">共 <b style="color:#dc2626">${list.length}</b> 条待核实 · 最近提交在上方</div>
+    <div class="note" style="margin-bottom:8px">已离职人员的考核卡会按钉钉 userRef / 姓名自动归属并单独留档，<b>不计入在册完成率</b>，不在本列表。</div>
     <div class="tbl-scroll"><table><thead><tr>
-      <th>提交时间</th><th>门店</th><th>考核岗位</th><th>被考核人(账号/姓名)</th><th>提交人</th><th>未匹配原因</th></tr></thead><tbody>`;
+      <th>提交时间</th><th>门店</th><th>考核岗位</th><th>被考核人(姓名/账号)</th><th>提交人</th><th>待核实原因</th><th>处理建议</th></tr></thead><tbody>`;
   list.forEach(r => {
     const who = [r.bu_name, r.bu_uid].filter(Boolean).join(' / ') || '—';
     html += `<tr>
@@ -3475,6 +3483,7 @@ function renderUnmatchedExams() {
       <td>${esc(who)}</td>
       <td>${esc(r.submitter) || '—'}</td>
       <td><span class="ck no">${esc(reasonMap[r.reason] || r.reason)}</span></td>
+      <td style="font-size:12px;color:#666">${esc(advice(r))}</td>
     </tr>`;
   });
   html += '</tbody></table></div>';
