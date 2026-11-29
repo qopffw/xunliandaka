@@ -94,6 +94,35 @@
   .mcard .mdetail table{margin:0;font-size:12px}
   .mcard .mdetail table:not(.ra-tbl) tr{display:block;border:none;margin:0;background:#fff;border-radius:0}
   .mcard .mdetail table:not(.ra-tbl) td[data-label]{padding:7px 12px}
+  /* 区域追踪：分组标题可点击展开 / 收起（无按钮，点标题文字即可） */
+  .ra-ghead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;user-select:none;padding:1px 0}
+  .ra-ghead h3{margin:0;font-size:15px;transition:color .15s}
+  .ra-ghead:hover h3{color:#0f766e}
+  .ra-gicon{font-size:15px;line-height:1}
+  .ra-gdesc{flex:1 1 220px;min-width:0}
+  .ra-garr{margin-left:auto;color:#94a3b8;font-size:12px;transition:transform .15s;padding-left:6px}
+  .ra-gsec.ra-folded .ra-garr{transform:rotate(-90deg)}
+  .ra-gsec.ra-folded .ra-gbody{display:none}
+  .ra-gbody{margin-top:10px}
+  /* 全部区域：汇总条 + 区域分段 */
+  .ra-sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .ra-sum>div{flex:1 1 100px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:9px;padding:8px 12px}
+  .ra-sum b{display:block;font-size:19px;color:#1e40af;line-height:1.3}
+  .ra-sl{font-size:11.5px;color:#6b7280}
+  .ra-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .ra-chip{font-size:12.5px;background:#eef6ff;color:#1e40af;border:1px solid #dbeafe;border-radius:99px;padding:4px 12px;cursor:pointer}
+  .ra-chip:hover{background:#dbeafe}
+  .ra-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;border-top:1px dashed #e2e8f0;padding-top:10px}
+  .ra-asec{margin-bottom:6px}
+  .ra-ahead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(90deg,#0f766e,#0d9488);color:#fff;border-radius:9px;padding:9px 14px;margin:14px 0 10px}
+  .ra-aname{font-size:16px;font-weight:800;letter-spacing:1px}
+  .ra-akpi{font-size:12px;opacity:.95}
+  .ra-akpi b{font-size:13.5px;font-weight:800}
+  .ra-akpi b[style]{color:#fff!important;background:rgba(255,255,255,.18);border-radius:4px;padding:0 5px}
+  .ra-exhead{padding:2px 0 12px;border-bottom:2px solid #0f766e;margin-bottom:14px}
+  .ra-extitle{font-size:20px;font-weight:800;color:#0f172a}
+  .ra-exsub{font-size:12px;color:#64748b;margin-top:4px}
+  .ra-exporting .ra-tools{display:none}
   /* 待办跟进人员卡：两行平铺（身份行 + 明细行），免展开 */
   .mp-grp-card .ml1{padding:10px 12px 2px;gap:6px}
   .mp-grp-card .ml1 .st{white-space:nowrap}   /* 日期/状态标签不折行，保证与姓名同行 */
@@ -398,7 +427,7 @@
 <header data-page-node-id="e3QV3P6Hav2cCcyATi47Jp">
   <div>
     <h1 data-page-node-id="n7cotAcWBBAvnftQUHGKyF">【前厅】新员工训练看板</h1>
-    <div class="sub" id="sub_date">在线版（手机随时打开）· 数据更新：2026-11-29 18:20:33 · 构建 v202611291820</div>
+    <div class="sub" id="sub_date">在线版（手机随时打开）· 数据更新：2026-11-29 18:20:33 · 构建 v202611291829</div>
     <div class="hdr-note" id="hdr_note">学习数据以总部最近一次更新（见右上角最后更新时间）；离职人员按花名册，离职后剔除。</div>
   </div>
   <div class="hdr-right">
@@ -572,7 +601,7 @@
     <div class="card blk-head" style="display:flex;align-items:center;gap:8px;padding:12px 16px"><h2 style="font-size:17px;margin:0">区域追踪查询</h2><span class="badge sm" style="background:#0f766e;margin-left:8px">🌐 区域负责人</span></div>
     <div class="card">
       <h3>选择区域</h3>
-      <p class="note" style="margin:-8px 0 12px">先选区域，再切换「门店进度」或「区域概览」；点击门店卡片可展开具体人员明细。</p>
+      <p class="note" style="margin:-8px 0 12px">选「全部区域」按区域分段查看；选具体区域后可在「门店进度」与「区域概览」间切换。点分组标题可展开 / 收起，点门店卡片可展开人员明细。</p>
       <div class="fbar-host" id="fbar_f8"></div>
     </div>
     <div id="blk_f8_body"></div>
@@ -1333,6 +1362,24 @@ const F = {
 let GRAIN = '月';                 // 月度页统计粒度
 let F1_SORT = 'hire';             // 训练一览：'hire' 按入职 / 'area' 按区域 / 'role' 按角色
 let OV = {};                      // uid -> {post, position, note, at}（A3）
+
+/* ★ 审核结果「最新优先」：同一 uid 可能有多条已确认记录（如杨莉娜 11-02 服务岗 → 11-29 其他），
+   旧记录绝不能覆盖新记录。历史 bug：loadFeedbackCloud 按接口顺序遍历、persistConfirmedOV 按
+   forEach 覆盖 clean[uid]，最后写入的都是最旧那条，导致「已改成其他」的人仍然留在前厅口径里。 */
+function ovTs(v) {
+  const s = String((v && v.at) || '').replace(/\D/g, '');
+  return s.length >= 12 ? s.slice(0, 14) : '';      // YYYYMMDDHHmmss
+}
+function setOVOne(uid, obj) {
+  if (!uid || !obj || !obj.post) return false;
+  const k = String(uid);
+  const cur = OV[k];
+  const tOld = ovTs(cur), tNew = ovTs(obj);
+  if (tOld && (!tNew || tNew < tOld)) return false;  // 现有更新 → 忽略这条旧记录
+  OV[k] = { post: obj.post, position: obj.position, note: obj.note || '', at: obj.at || '' };
+  return true;
+}
+
 let TODAY = new Date();
 TODAY.setHours(0, 0, 0, 0);
 
@@ -2374,15 +2421,14 @@ async function loadFeedbackCloud() {
     const j = await r.json();
     if (j.ok && Array.isArray(j.list)) {
       App.feedback = j.list;
+      let dirty = false;
       j.list.forEach(x => {
         if (x.status === '已确认' && x.ovPost) {
-          const cur = OV[x.uid];
-          if (!cur || cur.post !== x.ovPost || cur.position !== x.ovPosition) {
-            OV[x.uid] = { post: x.ovPost, position: x.ovPosition, note: x.note || '', at: x.reviewed_at || x.at };
-            setOV(OV);
-          }
+          // 同一人可能有多条已确认记录：只让「最近一次确认」生效
+          if (setOVOne(x.uid, { post: x.ovPost, position: x.ovPosition, note: x.note || '', at: x.reviewed_at || x.at })) dirty = true;
         }
       });
+      if (dirty) setOV(OV);
       return true;
     }
   } catch (e) { /* 网络不可达：退回本机 localStorage */ }
@@ -2395,8 +2441,10 @@ async function loadOverrideCloud() {
     const r = await fetch(fbApi('/api/override'), { cache: 'no-store' });
     const j = await r.json();
     if (j.ok && j.data && typeof j.data === 'object') {
-      OV = Object.assign({}, OV, j.data);   // 云端审核结果优先
-      setOV(OV);
+      // 云端 override 是历史累积值，可能与最新的审核记录冲突 → 逐条走「最新优先」，不整体覆盖
+      let dirty = false;
+      Object.keys(j.data).forEach(uid => { if (setOVOne(uid, j.data[uid])) dirty = true; });
+      if (dirty) setOV(OV);
       return true;
     }
   } catch (e) { /* 网络不可达：退回本机 localStorage + data.json */ }
@@ -3201,7 +3249,7 @@ function applyFbLocal(x) {
   else if (x.to && x.to.indexOf('其他：') === 0) { postVal = '其他'; posVal = x.to.slice(3); }
   else return null;
   if (!postVal) return null;
-  OV[x.uid] = { post: postVal, position: posVal, note: x.note || '', at: new Date().toLocaleString('zh-CN') };
+  setOVOne(x.uid, { post: postVal, position: posVal, note: x.note || '', at: new Date().toLocaleString('zh-CN') });
   return { postVal, posVal };
 }
 /* 2026-11-21 C2：审批码只存后端配置，前端首次输入后缓存本机，源码里不写死。 */
@@ -3290,13 +3338,15 @@ async function persistConfirmedOV() {
   cloud.forEach(x => {
     if (!x || x.status !== '已确认' || !x.uid || !x.ovPost) return;
     const uid = String(x.uid);
-    const post = String(x.ovPost), pos = String(x.ovPosition || '');
-    clean[uid] = {
-      post: post, position: pos,
+    const obj = {
+      post: String(x.ovPost), position: String(x.ovPosition || ''),
       note: x.note || '', reviewer: x.reviewer || '总部',
       at: x.reviewed_at || x.at || ''
     };
-    OV[uid] = { post: post, position: pos, note: x.note || '', at: x.reviewed_at || x.at || '' };
+    const cur = clean[uid];
+    if (cur && ovTs(cur) && (!ovTs(obj) || ovTs(obj) < ovTs(cur))) return;   // 同 uid 取最新，旧记录不覆盖
+    clean[uid] = obj;
+    setOVOne(uid, obj);
   });
   const total = Object.keys(clean).length;
   if (!total) return 0;
@@ -4050,7 +4100,7 @@ function render_f7() {
 
 /* ==================== 渲染：区域追踪查询 ==================== */
 function render_f8() {
-  mountFilter('f8', { month: true, note: '区域追踪：先选区域，再看本区域新人进度与区域概览（统计 9/1 起本期新人）' });
+  mountFilter('f8', { month: true, note: '区域追踪：「全部区域」按区域分段展示，选具体区域看该区域明细（统计 9/1 起本期新人）' });
   drawRegionTracking();
 }
 
@@ -4159,14 +4209,73 @@ function regionStoreCard(s, g) {
   </div>`;
 }
 
+/* 四类分组折叠：按类别全局收起（待学习/待考核/异常/已闭环），全部区域下所有区域联动；
+   导出图片严格按当前折叠状态渲染（折叠的 body 不参与截图，不会出现「全展开」的假象） */
+const RA_FOLD = { learn: false, exam: false, anom: false, closed: false };
+function raFoldToggle(key) {
+  RA_FOLD[key] = !RA_FOLD[key];
+  document.querySelectorAll('[data-ra-sec="' + key + '"]').forEach(n => n.classList.toggle('ra-folded', RA_FOLD[key]));
+}
+
 function regionGroupCard(g) {
-  if (!g.stores.length) {
-    return `<div class="card"><h3>${g.icon} ${g.title} <span class="st" style="background:${g.color}1a;color:${g.color}">0 人</span></h3><p class="note">${g.empty}</p></div>`;
-  }
-  const body = `<div class="mcards">${g.stores.map(s => regionStoreCard(s, g)).join('')}</div>`;
-  return `<div class="card"><h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${g.icon} ${g.title}
+  const folded = !!RA_FOLD[g.key];
+  const head = `<div class="ra-ghead" onclick="raFoldToggle('${g.key}')" title="点击标题展开 / 收起">
+    <span class="ra-gicon">${g.icon}</span>
+    <h3>${g.title}</h3>
     <span class="st" style="background:${g.color}1a;color:${g.color}">${g.total} 人</span>
-    <span class="note">${g.desc}</span></h3>${body}</div>`;
+    <span class="note ra-gdesc">${g.desc}</span>
+    <span class="ra-garr">▾</span>
+  </div>`;
+  const cls = 'card ra-gsec' + (folded ? ' ra-folded' : '');
+  if (!g.stores.length) {
+    // 空分组不参与折叠：没有可收的内容，保留一行说明即可
+    return `<div class="card ra-gsec">${head.replace(' onclick="raFoldToggle(\'' + g.key + '\')"', '').replace('<span class="ra-garr">▾</span>', '')}<p class="note ra-gbody">${g.empty}</p></div>`;
+  }
+  return `<div class="${cls}" data-ra-sec="${g.key}">${head}
+    <div class="ra-gbody"><div class="mcards">${g.stores.map(s => regionStoreCard(s, g)).join('')}</div></div></div>`;
+}
+
+/* 把「待学习 / 待考核 / 异常 / 已闭环」四类分组抽成纯函数，单区域与全部区域共用同一口径 */
+function regionStoreGroups(list) {
+  const isAnom = e => e.mismatch || e.status2 === '待确认';
+  const learnStores = regionStoreGroup(list, e => !isAnom(e) && !postMatchLearn(e));
+  const examStores = regionStoreGroup(list, e => !isAnom(e) && postMatchLearn(e) && !postMatchExam(e));
+  const anomStores = regionStoreGroup(list, isAnom);
+  const closedStores = regionStoreGroup(list, e => !isAnom(e) && closedFlagOf(e) && postMatchLearn(e));
+  const sum = a => a.reduce((x, y) => x + y.items.length, 0);
+  return [
+    { key: 'learn', icon: '📚', title: '待学习', color: '#16a34a', desc: '尚未完成规定岗位学习（不含已考核异常）',
+      empty: '✅ 本区域暂无待学习人员', cols: ['姓名', '岗位', '学习任务', '完成状态', '剩余/超期'],
+      stores: learnStores, total: sum(learnStores) },
+    { key: 'exam', icon: '📝', title: '待考核', color: '#d97706', desc: '学习已完成、等待考核',
+      empty: '✅ 本区域没有待考核人员', cols: ['姓名', '岗位', '完成状态', '剩余/超期'],
+      stores: examStores, total: sum(examStores) },
+    { key: 'anom', icon: '⚠️', title: '异常人员', color: '#dc2626', desc: '学习不匹配岗位 / 岗位待定（待店长提报）',
+      empty: '✅ 本区域无异常人员', cols: ['姓名', '岗位', '备注'],
+      stores: anomStores, total: sum(anomStores) },
+    { key: 'closed', icon: '✅', title: '已闭环', color: '#16a34a', desc: '规定岗位已学且已考核（含超期完成，计入闭环率）',
+      empty: '本区域暂无已闭环人员', cols: ['姓名', '岗位', '状态', '备注'],
+      stores: closedStores, total: sum(closedStores) }
+  ];
+}
+
+/* 全部区域：按区域分段，段内仍是四类分组，保证图片里区域边界清楚 */
+function regionAreaSection(area, list) {
+  const closed = list.filter(closedFlagOf).length;
+  const rate = safeDiv(closed, list.length);
+  const late = list.filter(e => closedFlagOf(e) && (e.learnLate || e.examLate)).length;
+  const rc = rate >= 0.8 ? '#16a34a' : rate >= 0.5 ? '#d97706' : '#dc2626';
+  return `<div class="ra-asec">
+    <div class="ra-ahead">
+      <span class="ra-aname">${esc(area)}</span>
+      <span class="ra-akpi">本期新人 <b>${list.length}</b> 人</span>
+      <span class="ra-akpi">闭环 <b style="color:#16a34a">${closed}</b> 人</span>
+      <span class="ra-akpi">未闭环 <b style="color:#dc2626">${list.length - closed}</b> 人</span>
+      <span class="ra-akpi">闭环率 <b style="color:${rc}">${pct1(rate)}</b></span>
+      ${late ? `<span class="ra-akpi">超期完成 ${late} 人</span>` : ''}
+    </div>
+    ${regionStoreGroups(list).map(regionGroupCard).join('')}
+  </div>`;
 }
 
 function regionOverviewStoreCard(s) {
@@ -4226,12 +4335,44 @@ let RA_VIEW = 'store';                                 // 'store' 门店进度 |
 function drawRegionTracking() {
   const el = document.getElementById('blk_f8_body');
   if (!el) return;
+
+  /* ---------- 全部区域：按区域分段展示，段内仍是四类分组 ---------- */
   if (F.area === '全部') {
-    el.innerHTML = `<div class="card"><div class="empty-state"><div class="empty-state-icon">🌐</div>
-      <div class="empty-state-title">请先选择一个区域</div>
-      <div class="empty-state-desc">在上方筛选条选择「区域」后，自动呈现该区域的门店进度与区域概览。</div></div></div>`;
+    const all = regionBaseList();
+    if (!all.length) {
+      el.innerHTML = `<div class="card"><div class="empty-state"><div class="empty-state-icon">📭</div>
+        <div class="empty-state-title">暂无数据</div>
+        <div class="empty-state-desc">全部区域${F.month !== '全部' ? ' · ' + F.month : ''}没有本期新人记录。</div></div></div>`;
+      return;
+    }
+    const areas = areaOptions().filter(a => all.some(e => e.area === a));
+    const closed = all.filter(closedFlagOf).length;
+    const rate = safeDiv(closed, all.length);
+    const chips = areas.map(a => {
+      const n = all.filter(e => e.area === a).length;
+      return `<span class="ra-chip" onclick="F.area='${esc(a)}';render_f8()">${esc(a)} · ${n} 人</span>`;
+    }).join('');
+    el.innerHTML = `<div id="ra-export">
+      <div class="card">
+        <div class="ra-sum">
+          <div><span class="ra-sl">覆盖区域</span><b>${areas.length}</b></div>
+          <div><span class="ra-sl">本期新人</span><b>${all.length}</b></div>
+          <div><span class="ra-sl">闭环</span><b style="color:#16a34a">${closed}</b></div>
+          <div><span class="ra-sl">未闭环</span><b style="color:#dc2626">${all.length - closed}</b></div>
+          <div><span class="ra-sl">闭环率</span><b style="color:${rate >= 0.8 ? '#16a34a' : rate >= 0.5 ? '#d97706' : '#dc2626'}">${pct1(rate)}</b></div>
+        </div>
+        <div class="ra-chips">${chips}</div>
+        <div class="ra-tools">
+          <span class="note">全部区域模式下按区域分段展示，段内为四类分组；点区域可只看该区域。</span>
+          <button class="btn sm" onclick="exportRAImage()" id="btn_export_ra">📷 导出图片</button>
+        </div>
+      </div>
+      ${areas.map(a => regionAreaSection(a, all.filter(e => e.area === a))).join('')}
+    </div>`;
+    bindMCards();
     return;
   }
+
   const list = regionBaseList();
   if (!list.length) {
     el.innerHTML = `<div class="card"><div class="empty-state"><div class="empty-state-icon">📭</div>
@@ -4244,38 +4385,65 @@ function drawRegionTracking() {
       <button class="btn sm ${RA_VIEW === 'store' ? '' : 'gray'}" id="ra_v_store">🏪 门店进度</button>
       <button class="btn sm ${RA_VIEW === 'overview' ? '' : 'gray'}" id="ra_v_overview">🌐 区域概览</button>
       <span class="note">${esc(F.area)} 区域 · 本期新人 <b>${total}</b> 人${RA_VIEW === 'store' ? '（默认只看门店汇总，点击门店展开人员）' : ''}</span>
+      <button class="btn sm" style="margin-left:auto" onclick="exportRAImage()" id="btn_export_ra">📷 导出图片</button>
     </div></div>`;
 
   if (RA_VIEW === 'store') {
-    // 异常只保留真正的异常：学习不匹配岗位 / 岗位待确认；未学先考（无论是否已闭环）不再算异常
-    const isAnom = e => e.mismatch || e.status2 === '待确认';
-    const learnStores = regionStoreGroup(list, e => !isAnom(e) && !postMatchLearn(e));
-    const examStores = regionStoreGroup(list, e => !isAnom(e) && postMatchLearn(e) && !postMatchExam(e));
-    const anomStores = regionStoreGroup(list, isAnom);
-    const closedStores = regionStoreGroup(list, e => !isAnom(e) && closedFlagOf(e) && postMatchLearn(e));
-    const groups = [
-      { key: 'learn', icon: '📚', title: '待学习', color: '#16a34a', desc: '尚未完成规定岗位学习（不含已考核异常）',
-        empty: '✅ 本区域暂无待学习人员', cols: ['姓名','岗位','学习任务','完成状态','剩余/超期'],
-        stores: learnStores, total: learnStores.reduce((a, b) => a + b.items.length, 0) },
-      { key: 'exam', icon: '📝', title: '待考核', color: '#d97706', desc: '学习已完成、等待考核',
-        empty: '✅ 本区域没有待考核人员', cols: ['姓名','岗位','完成状态','剩余/超期'],
-        stores: examStores, total: examStores.reduce((a, b) => a + b.items.length, 0) },
-      { key: 'anom', icon: '⚠️', title: '异常人员', color: '#dc2626', desc: '学习不匹配岗位 / 岗位待定（待店长提报）',
-        empty: '✅ 本区域无异常人员', cols: ['姓名','岗位','备注'],
-        stores: anomStores, total: anomStores.reduce((a, b) => a + b.items.length, 0) },
-      { key: 'closed', icon: '✅', title: '已闭环', color: '#16a34a', desc: '规定岗位已学且已考核（含超期完成，计入闭环率）',
-        empty: '本区域暂无已闭环人员', cols: ['姓名','岗位','状态','备注'],
-        stores: closedStores, total: closedStores.reduce((a, b) => a + b.items.length, 0) }
-    ];
-    el.innerHTML = seg + groups.map(regionGroupCard).join('');
+    el.innerHTML = seg + `<div id="ra-export">${regionStoreGroups(list).map(regionGroupCard).join('')}</div>`;
   } else {
-    el.innerHTML = seg + regionOverview(list);
+    el.innerHTML = seg + `<div id="ra-export">${regionOverview(list)}</div>`;
   }
   bindMCards();
   const bStore = document.getElementById('ra_v_store');
   const bOver = document.getElementById('ra_v_overview');
   if (bStore) bStore.onclick = () => { RA_VIEW = 'store'; drawRegionTracking(); };
   if (bOver) bOver.onclick = () => { RA_VIEW = 'overview'; drawRegionTracking(); };
+}
+
+/* 按当前展开 / 收起状态导出图片：折叠的分组不渲染，图片与屏幕所见一致 */
+async function exportRAImage() {
+  const wrap = document.getElementById('ra-export');
+  if (!wrap) { fbToast('未找到可导出的内容'); return; }
+  if (typeof html2canvas === 'undefined') { fbToast('图片导出库未加载，请检查网络后重试'); return; }
+  const btn = document.getElementById('btn_export_ra');
+  const oldText = btn ? btn.textContent : '';
+  if (btn) { btn.textContent = '生成中…'; btn.disabled = true; }
+
+  const oldWidth = wrap.style.width, oldMargin = wrap.style.margin;
+  const scrolls = [...wrap.querySelectorAll('.mdetail')].map(n => [n, n.style.overflow, n.style.maxHeight]);
+  const head = document.createElement('div');
+  head.className = 'ra-exhead';
+  head.innerHTML = '<div class="ra-extitle">土豆库 · 区域追踪查询</div>'
+    + '<div class="ra-exsub">范围：' + esc(F.area === '全部' ? '全部区域（按区域分段）' : F.area + ' 区域')
+    + ' · 月份 ' + esc(F.month) + ' · 统计 9/1 起本期新人'
+    + ' · 导出时间 ' + new Date().toLocaleString('zh-CN') + '</div>';
+  wrap.insertBefore(head, wrap.firstChild);
+  wrap.classList.add('ra-exporting');
+  wrap.style.width = '1100px';
+  wrap.style.margin = '0';
+  scrolls.forEach(([n]) => { n.style.overflow = 'visible'; n.style.maxHeight = 'none'; });
+  try {
+    const canvas = await html2canvas(wrap, {
+      scale: 1.6, width: 1100, windowWidth: 1100,
+      backgroundColor: '#ffffff', useCORS: true, logging: false
+    });
+    const name = '区域追踪_' + (F.area === '全部' ? '全部区域' : F.area + '区')
+      + '_' + new Date().toLocaleString('zh-CN').replace(/[\\/:*?"<>|]/g, '-') + '.png';
+    const link = document.createElement('a');
+    link.download = name;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    fbToast('图片已生成并下载');
+  } catch (e) {
+    fbToast('导出失败：' + (e.message || e));
+  } finally {
+    head.remove();
+    wrap.classList.remove('ra-exporting');
+    wrap.style.width = oldWidth;
+    wrap.style.margin = oldMargin;
+    scrolls.forEach(([n, o, mh]) => { n.style.overflow = o; n.style.maxHeight = mh; });
+    if (btn) { btn.textContent = oldText; btn.disabled = false; }
+  }
 }
 
 /* ==================== 框架：Tab 切换 / 渲染调度 ==================== */
@@ -4468,8 +4636,11 @@ function init(data) {
   raw.cohort = data.cohort || null;         // 入职留存：同期群结果（fetch_data 由 retention_store 派生）
   raw.reconcile = data.reconcile || null;   // 花名册全量对账
   if (raw.meta.fetched_at) { const d = toDate(raw.meta.fetched_at); if (d) TODAY = d; }
-  // 审核映射：文件里的（权威）+ 本机的（最新），本机优先
-  OV = Object.assign({}, raw.overrides, getOV());
+  // 审核映射：文件里的（库存）与 本机的（可能更新）逐条按时间取最新，不做整体覆盖
+  OV = {};
+  Object.keys(raw.overrides || {}).forEach(uid => setOVOne(uid, raw.overrides[uid]));
+  const _localOV = getOV();
+  Object.keys(_localOV || {}).forEach(uid => setOVOne(uid, _localOV[uid]));
   setOV(OV);
   App.list = buildModel(raw.employees);
   App.feedback = getFeedback();
