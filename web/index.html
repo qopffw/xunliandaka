@@ -452,7 +452,7 @@
 <header data-page-node-id="e3QV3P6Hav2cCcyATi47Jp">
   <div>
     <h1 data-page-node-id="n7cotAcWBBAvnftQUHGKyF">【前厅】新员工训练看板</h1>
-    <div class="sub" id="sub_date">在线版（手机随时打开）· 数据更新：2026-12-03 11:41:36 · 构建 v202612031141</div>
+    <div class="sub" id="sub_date">在线版（手机随时打开）· 数据更新：2026-12-03 11:41:36 · 构建 v202612031142</div>
     <div class="hdr-note" id="hdr_note">学习数据以总部最近一次更新（见右上角最后更新时间）；离职人员按花名册，离职后剔除。</div>
   </div>
   <div class="hdr-right">
@@ -2932,7 +2932,12 @@ function drawF4() {
   })), { empty: '✅ 本期（9/1 起入职）没有岗位异常。9/1 前的历史存量按口径不计入本清单。' });
 
   // --- 3. 闭环异常清单（学考不一致 / 学完未考；只本期） ---
-  const mism = list.filter(isCurrent).filter(e => e.learned.length && e.examPosts.length && !e.matched.length);
+  // 管理岗按 A 口径：学三岗 + 勾「管理岗」考核 = 达标。其学习岗(三岗)与考核岗(管理岗)名字天然不重叠，
+  // matched 交集恒为空，旧逻辑会把已闭环的管理岗误报成「学考不一致」。此处与 postMatchExam 同源排除。
+  const mism = list.filter(isCurrent).filter(e =>
+    e.learned.length && e.examPosts.length && !e.matched.length
+    && !((e.post === '管理岗' || e.need >= 3) && postMatchExam(e))
+  );
   const learnNotExam = list.filter(isCurrent).filter(e => e.learned.length && !e.examPosts.length);
   listBlock(document.getElementById('blk_f4_3'), [
     ...mism.map(e => ({
