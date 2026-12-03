@@ -13,11 +13,19 @@
     "ovPosition": "",
     "reviewer": "",
     "reviewed_at": "",
-    "revise_count": 0,
-    "revise_history": [],
+    "revise_count": 1,
+    "revise_history": [
+      {
+        "at": "2026-12-03 17:37:42",
+        "to": "传菜岗（传菜员）",
+        "from": "传菜岗",
+        "note": "表格内联提交"
+      }
+    ],
     "amend_no": 2,
     "prev_to": "传菜岗（传菜员）",
-    "at": "2026-12-03 16:40:21"
+    "at": "2026-12-03 16:40:21",
+    "revised_at": "2026-12-03 17:37:42"
   },
   {
     "id": 1796285447383,
