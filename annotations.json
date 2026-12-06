@@ -20,7 +20,16 @@
       "mode": "temp",
       "skipThemes": [
         "8月-落座&点餐&核单"
-      ]
+      ],
+      "displayNormal": true
+    },
+    "610106 李家村店": {
+      "type": "closed",
+      "mode": "temp",
+      "skipThemes": [
+        "12月-沙拉拌制"
+      ],
+      "hidden": true
     }
   },
   "wb_dashboard_week_rulings": {
