@@ -101,11 +101,19 @@
     "ovPosition": "",
     "reviewer": "",
     "reviewed_at": "",
-    "revise_count": 0,
-    "revise_history": [],
+    "revise_count": 1,
+    "revise_history": [
+      {
+        "at": "2026-12-24 22:21:35",
+        "to": "已经离职",
+        "from": "服务岗",
+        "note": "表格内联提交"
+      }
+    ],
     "amend_no": 3,
     "prev_to": "服务岗（服务员）",
-    "at": "2026-12-21 11:50:22"
+    "at": "2026-12-21 11:50:22",
+    "revised_at": "2026-12-24 22:21:35"
   },
   {
     "id": 1797822940618,
