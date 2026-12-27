@@ -30,6 +30,11 @@
         "12月-沙拉拌制"
       ],
       "hidden": true
+    },
+    "610112阳光天地店": {
+      "type": "closed",
+      "mode": "perm",
+      "hidden": true
     }
   },
   "wb_dashboard_week_rulings": {
@@ -49,11 +54,5 @@
       "val": "pass",
       "note": ""
     }
-  },
-  "wb_dashboard_progress_awards": {
-    "12|2": [
-      "610403 西咸沣西吾悦店",
-      "6610602 延安吾悦店"
-    ]
   }
 }
