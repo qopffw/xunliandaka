@@ -452,11 +452,11 @@
 <header data-page-node-id="e3QV3P6Hav2cCcyATi47Jp">
   <div>
     <h1 data-page-node-id="n7cotAcWBBAvnftQUHGKyF">【前厅】新员工训练看板</h1>
-    <div class="sub" id="sub_date">在线版（手机随时打开）· 数据更新：2026-12-28 11:17:50 · 构建 v202612281117</div>
+    <div class="sub" id="sub_date">在线版（手机随时打开）· 数据更新：2026-12-28 11:27:54 · 构建 v202612281128</div>
     <div class="hdr-note" id="hdr_note">学习数据以总部最近一次更新（见右上角最后更新时间）；离职人员按花名册，离职后剔除。</div>
   </div>
   <div class="hdr-right">
-    <div class="hdr-updated" id="hdr_updated"><span class="lbl">最后更新时间</span><b id="hdr_updated_at">2026-12-28 11:17:50</b></div>
+    <div class="hdr-updated" id="hdr_updated"><span class="lbl">最后更新时间</span><b id="hdr_updated_at">2026-12-28 11:27:54</b></div>
     <button class="header-refresh" id="header_sync_btn" title="刷新数据（重抓钉钉 + 重建看板）">🔄 刷新</button>
   </div>
 </header>
@@ -1443,7 +1443,7 @@ function buildModel(employees) {
     const isStaff = STAFF_POS.includes(pos);
     const isPt = PT_POS.includes(pos);
     const rosterPost = POST_OF_POS[pos] || '';
-    // 花名册更新滞后：有学习/考核记录但花名册查无此人（数据层置 roster_missing）
+    // 花名册滞后人员已由数据层仅留存不展示（2026-12-28 口径）；此处保留兜底判据
     const rosterMissing = !!e.roster_missing;
     // 注：excluded/left 改由下方角色分支（ADJ_ROLE）统一赋值
 
@@ -4646,7 +4646,8 @@ function render_f9() {
       + '花名册 ' + rc.roster_rows + ' 行 → 有效 ' + rc.valid_uid + ' 人 → '
       + '区域对照表过滤 ' + rc.excluded_not_brand + ' 人（'
       + Object.keys(rc.excluded_reasons || {}).map(k => esc(k) + ' ' + rc.excluded_reasons[k]).join(' / ')
-      + '）→ 补入花名册滞后 ' + rc.roster_pending + ' 人 → 合计 <b>' + rc.employees_all + '</b> 人'
+      + '）→ 页面在册 <b>' + rc.employees_front + '</b> 人'
+      + '；花名册滞后（已离职）' + rc.roster_pending + ' 人仅留存不展示 → 留存合计 ' + rc.employees_all + ' 人'
       + (rc.balanced ? ' <span style="color:#0f766e">✓ 已平衡</span>' : ' <span style="color:#b91c1c">⚠ 未平衡</span>')
       + '</div>';
   }
