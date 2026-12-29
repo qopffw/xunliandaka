@@ -13,11 +13,19 @@
     "ovPosition": "",
     "reviewer": "",
     "reviewed_at": "",
-    "revise_count": 0,
-    "revise_history": [],
+    "revise_count": 1,
+    "revise_history": [
+      {
+        "at": "2026-12-29 17:07:45",
+        "to": "服务岗（服务员）",
+        "from": "服务岗",
+        "note": "表格内联提交"
+      }
+    ],
     "amend_no": 1,
     "prev_to": "",
-    "at": "2026-12-29 17:07:14"
+    "at": "2026-12-29 17:07:14",
+    "revised_at": "2026-12-29 17:07:45"
   },
   {
     "id": 1798446971566,
